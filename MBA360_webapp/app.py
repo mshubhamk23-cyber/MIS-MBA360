@@ -7,8 +7,10 @@ import io
 import os
 import secrets
 import sqlite3
+from contextlib import closing, contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from tempfile import gettempdir
 from typing import Optional
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -21,7 +23,8 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from xml.sax.saxutils import escape
 
 BASE = Path(__file__).resolve().parent
-DB_PATH = Path(os.getenv('MBA360_DB_PATH', str(BASE / 'mba360.sqlite3')))
+DEFAULT_DB_DIR = Path(gettempdir()) if os.getenv('VERCEL') == '1' else BASE
+DB_PATH = Path(os.getenv('MBA360_DB_PATH', str(DEFAULT_DB_DIR / 'mba360.sqlite3')))
 app = FastAPI(title='MBA360 API', version='1.0')
 CAREER_SKILLS = {
     'Finance': ['Financial modelling', 'Valuation', 'Excel', 'Financial accounting', 'Power BI', 'Business analysis'],
@@ -33,13 +36,15 @@ CAREER_SKILLS = {
 }
 
 
+@contextmanager
 def db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH, timeout=15)
-    conn.row_factory = sqlite3.Row
-    conn.execute('PRAGMA foreign_keys=ON')
-    conn.execute('PRAGMA journal_mode=WAL')
-    return conn
+    with closing(sqlite3.connect(DB_PATH, timeout=15)) as conn:
+        conn.row_factory = sqlite3.Row
+        conn.execute('PRAGMA foreign_keys=ON')
+        conn.execute('PRAGMA journal_mode=WAL')
+        with conn:
+            yield conn
 
 
 def init_db():

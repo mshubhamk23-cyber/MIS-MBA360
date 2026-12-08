@@ -56,6 +56,12 @@ This is a **working local / small-group academic MVP**, not a production-hardene
 
 **Privacy:** The app allows students to record wellness data voluntarily. It does not diagnose health conditions, guarantee placements or give medical advice. The monthly report reflects available entries only; missing logs are not proof of missing skills.
 
+## Vercel demo deployment
+
+Import the Git repository in Vercel and set **Root Directory** to `MBA360_webapp` and **Framework Preset** to **FastAPI**. Leave the build command and output directory at their defaults. For a CLI preview, run `npx vercel deploy MBA360_webapp` from the repository root after signing in with `npx vercel login`.
+
+On Vercel, the app creates a fresh SQLite database in the function's temporary directory. Accounts, sessions, and student records can disappear when the instance is replaced, and requests routed to different instances can see different records. Use test data for this demo. A deployment that needs shared, durable records requires replacing SQLite with a hosted database.
+
 ## API docs
 
 While the server runs, open **http://127.0.0.1:8000/docs** to browse the REST API.
