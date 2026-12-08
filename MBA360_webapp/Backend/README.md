@@ -5,7 +5,7 @@ A student development platform for the IIM Raipur MIS project. It implements the
 ## Quick start
 
 1. Install **Python 3.10+**.
-2. Open a terminal in this folder.
+2. Open a terminal in `MBA360_webapp`, the folder containing `Frontend` and `Backend`.
 3. (Recommended) Create and activate a virtual environment:
    ```bash
    python -m venv .venv
@@ -14,11 +14,11 @@ A student development platform for the IIM Raipur MIS project. It implements the
    ```
 4. Install dependencies:
    ```bash
-   pip install -r requirements.txt
+   pip install -e .
    ```
 5. Launch the web app:
    ```bash
-   uvicorn app:app --reload --host 127.0.0.1 --port 8000
+   uvicorn Backend.app:app --reload --host 127.0.0.1 --port 8000
    ```
 6. Visit **http://127.0.0.1:8000** in your browser. Click **Create an account** to register. No external accounts or API keys are needed.
 
@@ -40,7 +40,7 @@ Each career path has a *sample* list of six target skills in `CAREER_SKILLS` nea
 
 ## Data storage
 
-By default, data lives in `mba360.sqlite3` in this directory. This file is auto-created on first launch. To override its location, set `MBA360_DB_PATH` before starting the server. Back up the SQLite database file if you wish to preserve entries between machines or deployments. No sample student data is invented or preloaded.
+By default, data lives in `Backend/mba360.sqlite3`. This file is auto-created on first launch. To override its location, set `MBA360_DB_PATH` before starting the server. Back up the SQLite database file if you wish to preserve entries between machines or deployments. No sample student data is invented or preloaded.
 
 ## Architecture
 
@@ -56,11 +56,11 @@ This is a **working local / small-group academic MVP**, not a production-hardene
 
 **Privacy:** The app allows students to record wellness data voluntarily. It does not diagnose health conditions, guarantee placements or give medical advice. The monthly report reflects available entries only; missing logs are not proof of missing skills.
 
-## Vercel demo deployment
+## Vercel deployment
 
-Import the Git repository in Vercel and set **Root Directory** to `MBA360_webapp` and **Framework Preset** to **FastAPI**. Leave the build command and output directory at their defaults. For a CLI preview, run `npx vercel deploy MBA360_webapp` from the repository root after signing in with `npx vercel login`.
+Import the Git repository in Vercel and set **Root Directory** to `MBA360_webapp` and **Framework Preset** to **FastAPI**. Leave the build command and output directory at their defaults. Connect a managed PostgreSQL database and ensure the deployment has a `DATABASE_URL` or `POSTGRES_URL` environment variable. Redeploy after attaching the database. The app creates its tables when it starts.
 
-On Vercel, the app creates a fresh SQLite database in the function's temporary directory. Accounts, sessions, and student records can disappear when the instance is replaced, and requests routed to different instances can see different records. Use test data for this demo. A deployment that needs shared, durable records requires replacing SQLite with a hosted database.
+PostgreSQL gives all function instances access to the same accounts, sessions and records. Local development defaults to SQLite. An unconfigured Vercel deployment uses temporary SQLite for demos only, which can lose sessions between requests. Records in local or temporary SQLite databases are not copied to PostgreSQL automatically.
 
 ## API docs
 
